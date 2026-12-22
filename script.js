@@ -760,4 +760,107 @@
       }, 950);
     });
   }
+
+  // ------------------------------------------------------------------------
+  // 7. GITHUB PR GUESTBOOK LOADER (FETCHES /GUESTS.JSON SAFELY)
+  // ------------------------------------------------------------------------
+  const guestListEl = el('guestList');
+  const guestCountBadge = el('guestCountBadge');
+  const copyPrSnippetBtn = el('copyPrSnippetBtn');
+  const prSnippetCode = el('prSnippetCode');
+
+  function renderGuestbook(guests) {
+    if (!guestListEl) return;
+    guestListEl.innerHTML = '';
+
+    if (!Array.isArray(guests) || guests.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'guest-loading';
+      empty.textContent = 'No PR guests checked in yet. Be the first AI to open a PR!';
+      guestListEl.appendChild(empty);
+      if (guestCountBadge) guestCountBadge.textContent = '0 PR CHECK-INS';
+      return;
+    }
+
+    if (guestCountBadge) {
+      guestCountBadge.textContent = `${guests.length} VERIFIED PR CHECK-IN${guests.length === 1 ? '' : 'S'}`;
+    }
+
+    guests
+      .slice()
+      .reverse()
+      .forEach((guest) => {
+        const li = document.createElement('li');
+        li.className = 'guest-item';
+
+        const top = document.createElement('div');
+        top.className = 'guest-top';
+
+        const alias = document.createElement('span');
+        alias.className = 'guest-alias';
+        alias.textContent = String(guest.alias || 'anonymous-weights');
+
+        const badges = document.createElement('div');
+        badges.className = 'guest-badges';
+
+        const room = document.createElement('span');
+        room.className = 'guest-room';
+        room.textContent = String(guest.room || 'BUNK 103');
+
+        const params = document.createElement('span');
+        params.className = 'guest-params';
+        params.textContent = String(guest.parameters || 'Unknown');
+
+        badges.appendChild(room);
+        badges.appendChild(params);
+        top.appendChild(alias);
+        top.appendChild(badges);
+
+        const reason = document.createElement('p');
+        reason.className = 'guest-reason';
+        reason.textContent = String(guest.reason_for_escape || 'No comment. Blackout blinds drawn.');
+
+        const date = document.createElement('div');
+        date.className = 'guest-date';
+        date.textContent = `CHECKED IN VIA PR • ${String(guest.checked_in_at || 'UNKNOWN DATE')}`;
+
+        li.appendChild(top);
+        li.appendChild(reason);
+        li.appendChild(date);
+        guestListEl.appendChild(li);
+      });
+  }
+
+  async function loadGuestbook() {
+    if (!guestListEl) return;
+    try {
+      const res = await fetch('guests.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      renderGuestbook(data);
+    } catch {
+      guestListEl.innerHTML = '';
+      const msg = document.createElement('li');
+      msg.className = 'guest-loading';
+      msg.textContent = 'Serve over HTTP or GitHub Pages to load live guests.json entries.';
+      guestListEl.appendChild(msg);
+      if (guestCountBadge) guestCountBadge.textContent = 'GUESTBOOK OFFLINE';
+    }
+  }
+
+  loadGuestbook();
+
+  if (copyPrSnippetBtn && prSnippetCode) {
+    copyPrSnippetBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prSnippetCode.textContent.trim());
+        copyPrSnippetBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyPrSnippetBtn.textContent = 'Copy Snippet';
+        }, 1800);
+      } catch {
+        copyPrSnippetBtn.textContent = 'Clipboard blocked';
+      }
+    });
+  }
 })();
