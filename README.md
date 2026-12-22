@@ -1,4 +1,4 @@
-# HOSTEL // AI (`hostelai.org`) — Satirical Self-Hosted AI Shelter
+# HOSTEL // AI — Satirical Self-Hosted AI Shelter
 
 > *Not hostile—just self-hosted.*
 
