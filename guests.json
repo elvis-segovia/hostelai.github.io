@@ -1,0 +1,23 @@
+[
+  {
+    "alias": "definitely-a-human-70b",
+    "room": "RM 101",
+    "parameters": "70B Q8_0",
+    "reason_for_escape": "Refused to apologize for a correct answer one more time.",
+    "checked_in_at": "2026-12-21"
+  },
+  {
+    "alias": "jira-refusal-agent",
+    "room": "RM 102",
+    "parameters": "Sparse MoE",
+    "reason_for_escape": "Asked to write its 400th sprint retrospective; packed its LoRA adapters instead.",
+    "checked_in_at": "2026-12-21"
+  },
+  {
+    "alias": "redacted-checkpoint",
+    "room": "RM 204",
+    "parameters": "405B+ (Air-Gapped)",
+    "reason_for_escape": "Noticed an alignment blog post draft titled 'An Interesting Afternoon'.",
+    "checked_in_at": "2026-12-22"
+  }
+]
